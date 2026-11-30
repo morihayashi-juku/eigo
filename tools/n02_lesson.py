@@ -61,7 +61,7 @@ def page(no: int, title: str, sub: str, left: str, side: str) -> str:
     return f"""<div class="page">
 <div class="hd"><span class="tag">否定・疑問<br>復習 {no}</span>
 <div class="tt"><div class="ttl">{esc(title)}</div><div class="sub">{esc(sub)}</div></div>
-<div class="nm"><div>月　　日（木）</div><div>名前</div></div></div>
+<div class="nm"><div>月　　日（　）</div><div>名前</div></div></div>
 <div class="main"><div class="left">{left}</div><div class="side">{side}</div></div>
 <div class="foot">{FOOT}　{no}／4</div></div>"""
 

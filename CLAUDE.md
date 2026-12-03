@@ -45,6 +45,7 @@
 - `w{週}_5_Mon_review_quiz_AB.pdf` 月曜のふくしゅう小テスト（上A・下B、次の週の木曜のはじめにやる）
 - `w{週}_6_answers.pdf` こたえ（木曜→小テスト→月曜A→月曜B→ふくしゅうの順）
 - `w{週}_7_homework.pdf` 宿題（金〜水の6日分・A4 3枚）／`w{週}_8_homework_answers.pdf` 宿題のこたえ（先生用）。7週目から
+- `w9_9_hitei_kakunin_test.pdf`／`w9_10_hitei_kakunin_answers.pdf` 単元②（否定文）の確認テスト（10問・1人1枚。単元①と同じ形。★＝好き・ほしいの4問）。生成は `tools/week9_test.py`
 - 共通：`roadmap_v*.pdf` `card_v*.pdf`（手順カード）`miss_bunseki_v*.pdf`（まちがい分析シート）
 
 ## 生徒と方針（先生の考え）

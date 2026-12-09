@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="裏紙">
 <meta name="theme-color" content="#f7f2e2">
 <meta name="robots" content="noindex">
-<meta name="app-version" content="20261209-1830">
+<meta name="app-version" content="20261209-1900">
 <style>
   html, body {
     margin: 0; height: 100%; overflow: hidden; background: #f7f2e2;
@@ -219,6 +219,11 @@
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(p[n - 1][0], p[n - 1][1]); ctx.stroke();
     }
   }
+  function drawDot(s) {
+    if (!s.dot) return;
+    style(s);
+    ctx.beginPath(); ctx.arc(s.dot[0], s.dot[1], s.dot[2] / 2, 0, Math.PI * 2); ctx.fill();
+  }
   function drawStroke(s) {
     var p = s.pts, n = p.length, i;
     if (s.f && n >= 3) {
@@ -232,6 +237,7 @@
       }
       ctx.lineTo(p[n - 1][0], p[n - 1][1]);
       ctx.stroke();
+      drawDot(s);
       return;
     }
     for (i = 1; i < n; i++) seg(s, i);
@@ -433,7 +439,7 @@
       }
       err /= n;
       if (err < 0.1) {
-        if (Math.max(rx, ry) / Math.min(rx, ry) < 1.15) { var r0 = (rx + ry) / 2; rx = ry = r0; }
+        var r0 = (rx + ry) / 2; rx = ry = r0;  // だ円は使わない：いつも円にする
         return { type: 'ellipse', cx: cx, cy: cy, rx: rx, ry: ry };
       }
     }
@@ -471,6 +477,10 @@
       tctx.closePath();
     } else { tctx.ellipse(sh.cx, sh.cy, sh.rx, sh.ry, 0, 0, Math.PI * 2); }
     tctx.stroke();
+    if (sh.type === 'ellipse') {
+      tctx.fillStyle = s.color;
+      tctx.beginPath(); tctx.arc(sh.cx, sh.cy, Math.max(5, s.w * 2.2) / 2, 0, Math.PI * 2); tctx.fill();
+    }
   }
   function startHold() {
     if (!cur) return;
@@ -550,6 +560,7 @@
     clearTimeout(cur.ht);
     if (cur.snapped) {
       var sdone = { color: cur.s.color, w: cur.s.w, eraser: false, pts: shapePts(cur.snapped), f: true };
+      if (cur.snapped.type === 'ellipse') sdone.dot = [cur.snapped.cx, cur.snapped.cy, Math.max(5, cur.s.w * 2.2)];
       cur = null;
       clearTail();
       strokes.push(sdone);

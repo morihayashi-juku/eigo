@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="裏紙">
 <meta name="theme-color" content="#f7f2e2">
 <meta name="robots" content="noindex">
-<meta name="app-version" content="20261209-1900">
+<meta name="app-version" content="20261211-1930">
 <style>
   html, body {
     margin: 0; height: 100%; overflow: hidden; background: #f7f2e2;
@@ -96,6 +96,13 @@
     padding: 8px 8px 8px 16px; border-radius: 24px;
   }
   #note[hidden] { display: none; }
+  #diag {
+    position: fixed; z-index: 11; left: calc(env(safe-area-inset-left, 0px) + 14px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+    font-size: 13px; color: rgba(0, 0, 0, .55); background: rgba(255, 255, 255, .7);
+    padding: 4px 10px; border-radius: 12px; opacity: 0; transition: opacity .25s; pointer-events: none;
+  }
+  #diag.on { opacity: 1; }
   #note button {
     margin-left: 8px; border: 0; border-radius: 18px; height: 36px; padding: 0 14px;
     background: #fff; color: #222; font-size: 14px; font-family: inherit;
@@ -129,6 +136,7 @@
 </div>
 
 <button id="trash">捨てる</button>
+<div id="diag"></div>
 <div id="note" hidden>ペンとして認識されていません <button id="allowFinger">指でも書けるようにする</button></div>
 
 <script>
@@ -153,6 +161,12 @@
   var penSeen = false;
   var blocked = 0;
   var note = document.getElementById('note');
+  var diagEl = document.getElementById('diag'), diagTimer = null;
+  function diag(msg) {
+    diagEl.textContent = msg; diagEl.classList.add('on');
+    clearTimeout(diagTimer);
+    diagTimer = setTimeout(function () { diagEl.classList.remove('on'); }, 2500);
+  }
 
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -498,8 +512,13 @@
   }
   cv.addEventListener('pointerdown', function (e) {
     if (e.pointerType === 'pen' && !penSeen) { penSeen = true; state.finger = false; note.hidden = true; }
-    if (cur) return;
+    if (cur) {
+      // 前の線のペン離しが届いていなかったときは、前の線を終わらせて書き始められるようにする
+      if (e.pointerType === 'pen' || e.pointerId === cur.id || performance.now() - cur.t > 200) finishCur();
+      else return;
+    }
     if (e.pointerType === 'touch' && !state.finger) {
+      if (penSeen) diag('指として届いたので書けませんでした');
       blocked++;
       if (!penSeen && blocked >= 3) note.hidden = false;
       return;
@@ -512,6 +531,7 @@
       id: e.pointerId,
       s: { color: state.color, w: SIZES[state.sizeIdx], eraser: state.eraser, pts: [pt(e)] }
     };
+    cur.t = performance.now();
     cur.pe = cur.s.pts[0][2];
     cur.sx = cur.s.pts[0][0]; cur.sy = cur.s.pts[0][1];
     cur.anchor = [e.clientX, e.clientY]; cur.last = [e.clientX, e.clientY, 0.5];
@@ -524,6 +544,7 @@
   cv.addEventListener('pointermove', function (e) {
     if (!cur || e.pointerId !== cur.id) return;
     e.preventDefault();
+    cur.t = performance.now();
     if (cur.snapped) {
       if (cur.snapped.type === 'line') cur.snapped.b = [e.clientX, e.clientY];
       drawShapePreview(cur.snapped, cur.s);
@@ -557,6 +578,10 @@
   });
   function endStroke(e) {
     if (!cur || e.pointerId !== cur.id) return;
+    finishCur();
+  }
+  function finishCur() {
+    if (!cur) return;
     clearTimeout(cur.ht);
     if (cur.snapped) {
       var sdone = { color: cur.s.color, w: cur.s.w, eraser: false, pts: shapePts(cur.snapped), f: true };
@@ -588,6 +613,9 @@
   }
   cv.addEventListener('pointerup', endStroke);
   cv.addEventListener('pointercancel', endStroke);
+  cv.addEventListener('lostpointercapture', function (e) { if (cur && e.pointerId === cur.id) finishCur(); });
+  window.addEventListener('blur', function () { finishCur(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) finishCur(); });
   cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
   document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });

@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="裏紙">
 <meta name="theme-color" content="#f7f2e2">
 <meta name="robots" content="noindex">
-<meta name="app-version" content="20261211-1930">
+<meta name="app-version" content="20261211-1945">
 <style>
   html, body {
     margin: 0; height: 100%; overflow: hidden; background: #f7f2e2;
@@ -158,7 +158,8 @@
   var cleared = null;
   var lastErase = null;
   var cur = null;
-  var penSeen = false;
+  var penSeen = lsGet('urakami.penSeen') === '1';
+  var downPtrs = {};
   var blocked = 0;
   var note = document.getElementById('note');
   var diagEl = document.getElementById('diag'), diagTimer = null;
@@ -511,17 +512,22 @@
     return [e.clientX, e.clientY, e.pointerType === 'pen' ? (e.pressure || 0.5) : 0.5];
   }
   cv.addEventListener('pointerdown', function (e) {
-    if (e.pointerType === 'pen' && !penSeen) { penSeen = true; state.finger = false; note.hidden = true; }
+    if (e.pointerType === 'pen' && !penSeen) { penSeen = true; lsSet('urakami.penSeen', '1'); state.finger = false; note.hidden = true; }
     if (cur) {
       // 前の線のペン離しが届いていなかったときは、前の線を終わらせて書き始められるようにする
       if (e.pointerType === 'pen' || e.pointerId === cur.id || performance.now() - cur.t > 200) finishCur();
       else return;
     }
     if (e.pointerType === 'touch' && !state.finger) {
-      if (penSeen) diag('指として届いたので書けませんでした');
-      blocked++;
-      if (!penSeen && blocked >= 3) note.hidden = false;
-      return;
+      // ペンの先が「指」として届くことがある。接触が小さく、ほかに触れているものがなければ、ペンとして書く
+      var tsz = Math.max(e.width || 0, e.height || 0);
+      var others = Object.keys(downPtrs).filter(function (k) { return +k !== e.pointerId; }).length;
+      if (!(penSeen && tsz <= 14 && others === 0)) {
+        if (penSeen) diag('指として届きました（大きさ' + Math.round(tsz) + (others ? '・ほかにも接触あり' : '') + '）');
+        blocked++;
+        if (!penSeen && blocked >= 3) note.hidden = false;
+        return;
+      }
     }
     e.preventDefault();
     try { cv.setPointerCapture(e.pointerId); } catch (x) {}
@@ -616,6 +622,9 @@
   cv.addEventListener('lostpointercapture', function (e) { if (cur && e.pointerId === cur.id) finishCur(); });
   window.addEventListener('blur', function () { finishCur(); });
   document.addEventListener('visibilitychange', function () { if (document.hidden) finishCur(); });
+  window.addEventListener('pointerdown', function (e) { downPtrs[e.pointerId] = e.pointerType; });
+  window.addEventListener('pointerup', function (e) { delete downPtrs[e.pointerId]; });
+  window.addEventListener('pointercancel', function (e) { delete downPtrs[e.pointerId]; });
   cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
   document.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });

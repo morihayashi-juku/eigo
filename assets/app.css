@@ -228,3 +228,22 @@ dialog::backdrop{background:rgba(10,14,20,.55)}
   #print-root .sheet:last-child{break-after:auto;page-break-after:auto}
   #print-root img{width:100%;height:100%;object-fit:contain;display:block}
 }
+
+/* 英単語（回転式）12/20 */
+.tabs .tsep{align-self:center;color:#8b97a8;font-size:.78rem;padding:0 2px 0 12px;white-space:nowrap}
+.tabs a.ext{color:#ffd8bf}
+.tg-lists{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.tg-lists a{display:grid;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 18px;font-weight:700;font-family:var(--f-disp)}
+.tg-lists a small{font-family:var(--f-body);font-weight:400;color:var(--muted);font-size:.78rem}
+.tg-lists a[aria-current="page"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tg-lists a[aria-current="page"] small{color:inherit;opacity:.75}
+.tg-now .when{display:inline-block;margin-left:10px;font-size:.85rem;background:var(--key-soft);color:var(--key);border-radius:999px;padding:1px 10px;vertical-align:middle}
+.tg-acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.btn.key svg{stroke:#fff}
+.wt{width:100%;border-collapse:collapse;margin-top:12px;font-size:.88rem}
+.wt td{border-top:1px solid var(--line);padding:4px 6px;vertical-align:top}
+.wt .i{color:var(--muted);width:2em;text-align:right;font-size:.78rem}
+.wt .e{font-family:"Liberation Sans",Arial,sans-serif;font-weight:700;white-space:nowrap}
+.wt .y{color:var(--muted);font-size:.78rem;white-space:nowrap}
+.wt .j small{display:block;color:var(--hw);font-size:.72rem}
+.flow{margin:0 0 8px;padding-left:1.4em;font-size:.88rem}

@@ -1,4 +1,4 @@
-/* 中1英語 教材棚 — 画面と印刷
+/* 英語 教材棚 — 画面と印刷
    教材の中身は data/*.json に書く（このファイルは画面の仕組みだけ）。 */
 "use strict";
 pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdfjs/pdf.worker.min.js";
@@ -30,8 +30,16 @@ async function loadData() {
     if (!r.ok) throw new Error(`data/${n}.json が読めません（${r.status}）`);
     return r.json();
   });
-  const [common, futari, hitori] = await Promise.all(["common", "futari", "hitori"].map(get));
-  D = {common, futari, hitori};
+  const [common, futari, hitori, tango] = await Promise.all(["common", "futari", "hitori", "tango"].map(get));
+  D = {common, futari, hitori, tango};
+  for (const l of tango.lists) {                      // 英単語：まとめて印刷などが組と同じしくみで使えるように
+    D[l.id] = {name: l.name, longName: l.longName, list: l, checks: [], sets: l.sets.map(x => ({
+      id: l.id + String(x.no).padStart(2, "0"), no: x.no, label: `セット${x.no}`, title: `${l.name} No.${x.from}〜${x.to}`,
+      groups: x.print ? [{kind: "thu", label: "プリント", items: [Object.assign({copies: 1}, x.print)]},
+                         {kind: "teacher", label: "先生用", items: [Object.assign({copies: 1}, x.answers)]}] : [],
+    }))};
+    for (const x of l.sets) for (const it of [x.print, x.answers]) if (it) ITEMS.set(it.file, it);
+  }
   for (const t of TRACKS) {
     for (const it of [...(D[t].common || []), ...(D[t].old || [])]) ITEMS.set(it.file, it);
     for (const s of D[t].sets) for (const g of s.groups) for (const it of g.items) ITEMS.set(it.file, it);
@@ -135,16 +143,82 @@ function renderUnits() {
   </section>`).join("")}`;
 }
 
+/* ------------------------------------------------------------ 画面：英単語（回転式） */
+let tcur = store.get("tango-cur", {});                // リストごとの今のセット（フラッシュと同じ保存）
+const flashUrl = (lid, no) => `flash/?list=${lid}&set=${no}`;
+const ICON_FLASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8M10 9.5l4 2.5-4 2.5z"/></svg>';
+function renderTango(lid) {
+  const lists = D.tango.lists;
+  const l = lists.find(x => x.id === lid) || lists[0];
+  const T = D[l.id];
+  const no = tcur[l.id] || 1;
+  const x = l.sets.find(s => s.no === no) || l.sets[0];
+  const s = T.sets.find(y => y.no === x.no);
+  const prevNo = x.no > 1 ? x.no - 1 : l.sets.length, nextNo = x.no < l.sets.length ? x.no + 1 : 1;
+  const wordsTable = w => `<table class="wt"><tbody>${w.map((v, i) => `<tr><td class="i">${i + 1}</td><td class="e">${esc(v.en)}</td><td class="y">${esc(v.yomi || "")}</td><td class="j">${esc(v.ja)}${v.kind ? `<small>${esc(v.kind)}</small>` : ""}</td></tr>`).join("")}</tbody></table>`;
+  return `
+  <nav class="tg-lists" aria-label="単語リスト">${lists.map(y => `<a href="#tango/${y.id}"${y.id === l.id ? ' aria-current="page"' : ""}>${esc(y.longName)}<small>${y.sets.length}セット・${y.sets.reduce((a, z) => a + z.words.length, 0)}語</small></a>`).join("")}</nav>
+  <section class="now tg-now" aria-label="今のセット">
+    <span class="lab">今ここ　${esc(l.longName)}</span>
+    <span class="no">${x.no}</span>
+    <div><h1>セット${x.no}（No.${x.from}〜${x.to}）${x.when ? `<span class="when">${esc(x.when)}</span>` : ""}</h1>
+      <div class="nu">${x.words.slice(0, 8).map(w => esc(w.en)).join("・")}${x.words.length > 8 ? " …" : ""}　全${x.words.length}語</div></div>
+    <div class="acts">
+      <a class="btn key" href="${flashUrl(l.id, x.no)}">${ICON_FLASH}フラッシュをはじめる</a>
+      ${s.groups.length ? `<button type="button" class="btn primary" data-act="printset" data-track="${l.id}" data-set="${esc(s.id)}">${ICON_PRINT}セット${x.no}をまとめて印刷</button>` : ""}
+      <button type="button" class="btn" data-act="tcur" data-l="${l.id}" data-no="${prevNo}">← セット${prevNo}</button>
+      <button type="button" class="btn" data-act="tcur" data-l="${l.id}" data-no="${nextNo}">セット${nextNo}へ進む →</button>
+    </div>
+  </section>
+  <div class="layout">
+    <div>
+      <div class="sets">${l.sets.map(y => {
+        const sy = T.sets.find(z => z.no === y.no);
+        return `<details class="set${y.no === x.no ? " cur" : ""}" id="tg-${l.id}-${y.no}"${y.no === x.no ? " open" : ""}>
+        <summary><span class="sno">${y.no}</span><span class="stitle">${y.words.slice(0, 6).map(w => esc(w.en)).join("・")} …</span>
+          <span class="prog">${ICON_CHEV}</span>
+          <span class="smeta">${y.no === x.no ? '<span class="tag">今ここ</span>' : ""}<span>No.${y.from}〜${y.to}・${y.words.length}語</span>${y.when ? `<span>${esc(y.when)}</span>` : ""}</span></summary>
+        <div class="sbody">
+          <div class="tg-acts">
+            <a class="btn key" href="${flashUrl(l.id, y.no)}">${ICON_FLASH}フラッシュ</a>
+            ${sy.groups.length ? `<button type="button" class="btn primary" data-act="printset" data-track="${l.id}" data-set="${esc(sy.id)}">${ICON_PRINT}まとめて印刷</button>` : ""}
+            ${y.no !== x.no ? `<button type="button" class="btn" data-act="tcur" data-l="${l.id}" data-no="${y.no}">今ここにする</button>` : ""}
+          </div>
+          ${sy.groups.length ? `<div class="groups">${sy.groups.map(g => `<section class="group ${esc(g.kind)}"><h3>${esc(g.label)}</h3><div class="tiles">${g.items.map(tile).join("")}</div></section>`).join("")}</div>`
+            : '<p class="note">このリストのプリントはまだありません（フラッシュだけ使えます）。</p>'}
+          ${wordsTable(y.words)}
+        </div></details>`;
+      }).join("")}</div>
+    </div>
+    <aside class="side">
+      <div class="panel"><h2>${esc(l.longName)}</h2><p>${esc(l.about)}</p></div>
+      <div class="panel"><h2>授業の流れ（40分）</h2><ol class="flow">
+        <li>① 前回の単語テスト</li><li>② 単語を覚える</li><li>③ 意味を書くテスト</li><li>④ もう一度覚える（③でまちがえた単語）</li><li>⑤ フラッシュ</li><li>⑥ 覚えた単語で英文の意味を書く</li></ol>
+        <p class="muted">プリントは①→②④→③→⑥の順の4ページ。①は前のセットの単語（セット1は最後のセット）。</p></div>
+      <div class="panel"><h2>フラッシュ</h2><p>大きい iPad で全員に見せる。セットと秒数をえらんで「はじめる」。最後に答え合わせの一覧が出ます。</p>
+        <a class="btn" href="flash/">${ICON_FLASH}フラッシュを開く</a></div>
+      <div class="panel"><h2>これまでの教材</h2><p><a href="#futari">2人</a>・<a href="#hitori">新しく入った子</a>・<a href="#tangen">単元別</a> は上のタブから見られます。</p></div>
+    </aside>
+  </div>`;
+}
+
 /* ------------------------------------------------------------ 画面の切りかえ */
 function route() {
-  const [tab, sub] = (location.hash.replace(/^#/, "") || store.get("eigo-tab", "futari")).split("/");
-  const t = ["futari", "hitori", "tangen"].includes(tab) ? tab : "futari";
-  store.set("eigo-tab", t);
+  const [tab, sub] = (location.hash.replace(/^#/, "") || store.get("eigo-tab2", "tango")).split("/");
+  const t = ["tango", "futari", "hitori", "tangen"].includes(tab) ? tab : "tango";
+  store.set("eigo-tab2", t);
   document.querySelectorAll(".tabs a").forEach(a => {
     if (a.dataset.tab === t) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
+  if (t === "tango") {
+    const lid = sub || store.get("tango-list", "ao");
+    store.set("tango-list", lid);
+    $("#app").innerHTML = renderTango(lid);
+    document.title = "英単語 | 英語 教材棚";
+    window.scrollTo(0, 0); observeThumbs(); return;
+  }
   $("#app").innerHTML = t === "tangen" ? renderUnits() : renderTrack(t);
-  document.title = {futari: "2人", hitori: "新しく入った子", tangen: "単元別"}[t] + " | 中1英語 教材棚";
+  document.title = {futari: "2人", hitori: "新しく入った子", tangen: "単元別"}[t] + " | 英語 教材棚";
   if (sub) {
     const el = t === "tangen" ? $("#unit-" + CSS.escape(sub)) : $(`#${t}-${CSS.escape(sub)}`);
     if (el) { if (el.tagName === "DETAILS") el.open = true; el.scrollIntoView({block: "start"}); window.scrollBy(0, -64); }
@@ -391,6 +465,11 @@ document.addEventListener("click", e => {
   if (act === "view") openViewer(b.dataset.file);
   else if (act === "print") { const it = ITEMS.get(b.dataset.file); printJob(it ? it.title : b.dataset.file, [{file: b.dataset.file, copies: 1}]); }
   else if (act === "printset") { e.preventDefault(); openSetPrint(b.dataset.track, b.dataset.set); }
+  else if (act === "tcur") {
+    tcur = store.get("tango-cur", {}); tcur[b.dataset.l] = +b.dataset.no; store.set("tango-cur", tcur);
+    $("#app").innerHTML = renderTango(b.dataset.l); observeThumbs();
+    const el = $(`#tg-${b.dataset.l}-${b.dataset.no}`); if (el) el.scrollIntoView({block: "nearest"});
+  }
   else if (act === "filter") {
     filter[b.dataset.track] = b.dataset.f; store.set("eigo-filter2", filter);
     $("#app").innerHTML = renderTrack(b.dataset.track); observeThumbs();

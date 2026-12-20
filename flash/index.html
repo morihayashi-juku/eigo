@@ -74,6 +74,14 @@ h2{font-family:var(--f-disp);font-size:1.05rem;margin:22px 0 10px;color:var(--mu
 .yomi{font-size:min(4.2vw,6vh);color:var(--muted);margin-top:2.2vh;min-height:1.2em;font-weight:700}
 .mean{font-size:min(5.5vw,8vh);font-weight:700;color:var(--ok);margin-top:2vh;min-height:1.3em;text-align:center;visibility:hidden}
 .mean.on{visibility:visible}
+.choices{display:none;grid-template-columns:1fr 1fr;gap:1.6vh 2.4vw;width:min(92vw,1500px);margin-top:3vh}
+body.yasashii .choices{display:grid}
+body.yasashii .mean{display:none}
+.choices div{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:1.6vh 1.6vw;display:flex;align-items:center;gap:1.2vw;
+  font-size:min(3.6vw,5.4vh);font-weight:700;line-height:1.25;min-height:12vh}
+.choices b{font-family:var(--f-disp);color:var(--accent);font-size:1.15em;flex:none;width:1.3em;text-align:center}
+.choices .ok{border-color:var(--ok);background:#163428}
+.choices .ok b{color:var(--ok)}
 .bar{height:10px;background:var(--panel);margin:0 max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));border-radius:5px;overflow:hidden}
 .bar span{display:block;height:100%;width:0;background:var(--accent)}
 .dots{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding:0 20px 10px}
@@ -96,6 +104,7 @@ h2{font-family:var(--f-disp);font-size:1.05rem;margin:22px 0 10px;color:var(--mu
 .alist .n{font-family:var(--f-en);color:var(--accent);font-weight:600;font-size:1.35rem;text-align:right}
 .alist .e{font-family:var(--f-en);font-weight:500;font-size:1.7rem;line-height:1.2}
 .alist .j{grid-column:2;font-size:1.25rem;font-weight:700;color:var(--ok)}
+.alist .j .k{font-family:var(--f-disp);margin-right:.4em}
 .alist.hide .j{color:transparent;background:var(--panel);border-radius:6px}
 .alist.hide li.show .j{color:var(--ok);background:none}
 
@@ -117,8 +126,9 @@ h2{font-family:var(--f-disp);font-size:1.05rem;margin:22px 0 10px;color:var(--mu
 
   <h2>出し方</h2>
   <div class="opts">
+    <div class="opt"><span>難しさ</span><div class="seg small" role="group" aria-label="難しさ" id="o-level"></div></div>
     <div class="opt"><span>1語の時間</span><div class="seg small" role="group" aria-label="1語の時間" id="o-sec"></div></div>
-    <div class="opt"><span>意味</span><div class="seg small" role="group" aria-label="意味を出すか" id="o-mean"></div></div>
+    <div class="opt"><span>答え（意味）</span><div class="seg small" role="group" aria-label="答えを出すか" id="o-mean"></div></div>
     <div class="opt"><span>英語の音声</span><div class="seg small" role="group" aria-label="英語の音声" id="o-voice"></div><button type="button" class="ghost mini" id="v-test">試しに聞く</button></div>
     <div class="opt"><span>読み（カタカナ）</span><div class="seg small" role="group" aria-label="読みを出すか" id="o-yomi"></div></div>
     <div class="opt"><span>順番</span><div class="seg small" role="group" aria-label="順番" id="o-order"></div></div>
@@ -139,6 +149,7 @@ h2{font-family:var(--f-disp);font-size:1.05rem;margin:22px 0 10px;color:var(--mu
     <div class="word" id="f-word" aria-live="polite"></div>
     <div class="yomi" id="f-yomi"></div>
     <div class="mean" id="f-mean"></div>
+    <div class="choices" id="f-choices" aria-label="選択肢"></div>
   </div>
   <div class="dots" id="f-dots"></div>
   <div class="bar"><span id="f-bar"></span></div>
@@ -168,7 +179,7 @@ const store = {
 };
 
 /* 設定（この端末に残す）。cur＝リストごとに最後に使ったセット（教材棚の「今ここ」と同じ） */
-let S = Object.assign({list: "ao", sec: 5, mean: "end", yomi: true, order: "rand", voice: 1, sel: {}}, store.get("tango-flash", {}));
+let S = Object.assign({list: "ao", sec: 5, mean: "end", yomi: true, order: "rand", voice: 1, level: "futsu", sel: {}}, store.get("tango-flash", {}));
 if (S.sec && S.sec < 5) S.sec = 5;                     // 12/20：2〜4秒はなくした
 let cur = store.get("tango-cur", {});
 let DATA = null;
@@ -176,6 +187,7 @@ let DATA = null;
 const OPTS = {
   sec: [[5, "5秒"], [6, "6秒"], [7, "7秒"], [8, "8秒"], [10, "10秒"], [0, "タップで進む"]],
   voice: [[0, "なし"], [1, "1回"], [2, "2回"]],
+  level: [["futsu", "ふつう（意味を書く）"], ["yasashii", "やさしい（4つから選ぶ）"]],
   mean: [["end", "最後にまとめて"], ["each", "1語ずつ出す"]],
   yomi: [[true, "出す"], [false, "出さない"]],
   order: [["rand", "ランダム"], ["list", "リストの順"]],
@@ -194,7 +206,7 @@ function drawSetup() {
   $("#sets").innerHTML = l.sets.map(x => `<button type="button" data-set="${x.no}" aria-pressed="${x.no === s.no}" class="${cur[l.id] === x.no ? "last" : ""}"><b>${x.no}</b><small>${x.words.length}語</small></button>`).join("");
   $("#preview").innerHTML = `<span class="ttl">${esc(l.name)} セット${s.no}（No.${s.from}〜${s.to}）${s.when ? "　" + esc(s.when) : ""}${cur[l.id] === s.no ? "　・前回使ったセット" : ""}</span>` +
     s.words.map(w => `<span>${esc(w.en)}</span>`).join("");
-  seg($("#o-sec"), "sec", OPTS.sec); seg($("#o-mean"), "mean", OPTS.mean); seg($("#o-yomi"), "yomi", OPTS.yomi); seg($("#o-order"), "order", OPTS.order); seg($("#o-voice"), "voice", OPTS.voice);
+  seg($("#o-level"), "level", OPTS.level); seg($("#o-sec"), "sec", OPTS.sec); seg($("#o-mean"), "mean", OPTS.mean); seg($("#o-yomi"), "yomi", OPTS.yomi); seg($("#o-order"), "order", OPTS.order); seg($("#o-voice"), "voice", OPTS.voice);
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -213,7 +225,8 @@ function pickVoice() {
          || vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0] || null;
 }
 if (TTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-const sayText = en => en.replace(/\s*\/.*$/, "").replace(/～/g, " ").replace(/\s+/g, " ").trim();   // 「OK / O.K.」→ OK、「Let's ～.」→ Let's
+const SAY = {"I": "eye", "Ms.": "Miz", "Mr.": "Mister"};   // 単独の I は「ローマ数字の1」と読まれることがあるため
+const sayText = en => SAY[en] || en.replace(/\s*\/.*$/, "").replace(/～/g, " ").replace(/\s+/g, " ").trim();   // 「OK / O.K.」→ OK、「Let's ～.」→ Let's
 function speak(en, times = 1) {
   if (!TTS || !times) return;
   speechSynthesis.cancel();
@@ -230,10 +243,35 @@ let deck = [], pos = 0, timer = null, tStart = 0, paused = false, phase = "word"
 const show = id => { document.querySelectorAll(".screen").forEach(x => x.classList.toggle("on", x.id === id)); };
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+/* やさしい：4つの意味から選ぶ。まちがいの3つは、同じセット→同じリストの順に、同じ品詞から選ぶ。
+   変化形（has と have など）や意味が同じものは入れない（どちらも正しく見えてしまうため）。 */
+const KANA = ["ア", "イ", "ウ", "エ"];
+function makeChoices(w, setWords, allWords) {
+  const head = s => s.split(/[、／（]/)[0];
+  const bad = c => c.ja === w.ja || head(c.ja) === head(w.ja) || c.en === w.en
+    || w.ja.includes(c.en) || c.ja.includes(w.en);
+  const pick = [], used = new Set([w.ja]);
+  const pools = [setWords.filter(c => c.pos === w.pos), allWords.filter(c => c.pos === w.pos), setWords, allWords];
+  for (const pool of pools) {
+    for (const c of shuffle(pool)) {
+      if (pick.length >= 3) break;
+      if (!bad(c) && !used.has(c.ja)) { pick.push(c.ja); used.add(c.ja); }
+    }
+    if (pick.length >= 3) break;
+  }
+  const choices = shuffle([w.ja, ...pick]);
+  return {choices, ans: choices.indexOf(w.ja)};
+}
+
 async function start(reorder = true) {
   if (TTS && S.voice) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
   const l = L(); setNow = selSet();
   if (reorder || !deck.length) deck = S.order === "rand" ? shuffle(setNow.words) : setNow.words.slice();
+  document.body.classList.toggle("yasashii", S.level === "yasashii");
+  if (S.level === "yasashii") {
+    const all = l.sets.flatMap(x => x.words);
+    deck = deck.map(w => Object.assign({}, w, makeChoices(w, setNow.words, all)));
+  }
   cur[l.id] = setNow.no; store.set("tango-cur", cur);
   pos = 0; paused = false;
   $("#f-tag").textContent = `${l.name} セット${setNow.no}`;
@@ -243,14 +281,14 @@ async function start(reorder = true) {
   countdown(3);
 }
 function countdown(n) {
-  $("#f-num").textContent = ""; $("#f-yomi").textContent = ""; $("#f-mean").className = "mean";
+  $("#f-num").textContent = ""; $("#f-yomi").textContent = ""; $("#f-mean").className = "mean"; $("#f-choices").innerHTML = "";
   $("#f-word").innerHTML = `<span class="count">${n}</span>`; $("#f-word").style.fontSize = "";
   $("#f-pos").textContent = "はじまります";
   clearTimeout(timer);
   timer = setTimeout(() => n > 1 ? countdown(n - 1) : showWord(), 800);
 }
 function fit(el, text) {
-  const w = window.innerWidth * .9, h = window.innerHeight * .34;
+  const w = window.innerWidth * .9, h = window.innerHeight * (S.level === "yasashii" ? .2 : .34);
   const len = Math.max(3, text.length);
   el.style.fontSize = Math.min(h, w / (len * .56)) + "px";
 }
@@ -263,6 +301,7 @@ function showWord() {
   $("#f-word").textContent = w.en; fit($("#f-word"), w.en);
   $("#f-yomi").textContent = S.yomi ? (w.yomi || "") : "";
   $("#f-mean").textContent = w.ja; $("#f-mean").className = "mean";
+  $("#f-choices").innerHTML = w.choices ? w.choices.map((c, i) => `<div><b>${KANA[i]}</b><span>${esc(c)}</span></div>`).join("") : "";
   speak(w.en, S.voice);
   $("#f-pos").textContent = `${pos + 1} / ${deck.length}`;
   [...$("#f-dots").children].forEach((d, i) => d.className = i < pos ? "done" : i === pos ? "now" : "");
@@ -271,6 +310,7 @@ function showWord() {
 function showMean() {
   phase = "mean"; runBar.elapsed = 0;
   $("#f-mean").className = "mean on";
+  const w = deck[pos]; if (w && w.choices) $("#f-choices").children[w.ans].classList.add("ok");
   runBar(S.sec ? Math.max(1500, S.sec * 600) : 0, next);
 }
 function runBar(ms, done) {
@@ -298,8 +338,8 @@ function stop() { if (TTS) speechSynthesis.cancel(); clearTimeout(timer); cancel
 function finish() {
   stop();
   const l = L();
-  $("#a-sub").textContent = `${l.longName}　セット${setNow.no}（${deck.length}語）　出てきた順です。`;
-  $("#alist").innerHTML = deck.map((w, i) => `<li><span class="n">${i + 1}</span><span class="e">${esc(w.en)}${TTS ? `<button type="button" class="say" data-say="${esc(w.en)}" aria-label="${esc(w.en)}を聞く">🔊</button>` : ""}</span><span class="j">${esc(w.ja)}</span></li>`).join("");
+  $("#a-sub").textContent = `${l.longName}　セット${setNow.no}（${deck.length}語）　出てきた順です。${deck[0] && deck[0].choices ? "やさしい（4つから選ぶ）：ア〜エは正しい答えの記号です。" : ""}`;
+  $("#alist").innerHTML = deck.map((w, i) => `<li><span class="n">${i + 1}</span><span class="e">${esc(w.en)}${TTS ? `<button type="button" class="say" data-say="${esc(w.en)}" aria-label="${esc(w.en)}を聞く">🔊</button>` : ""}</span><span class="j">${w.choices ? `<span class="k">${KANA[w.ans]}</span>` : ""}${esc(w.ja)}</span></li>`).join("");
   $("#alist").classList.toggle("hide", $("#a-hide").getAttribute("aria-pressed") === "true");
   show("answers"); window.scrollTo(0, 0);
 }

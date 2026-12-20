@@ -22,8 +22,10 @@ def pages(f):
     return int(m.group(1)) if m else 0
 
 
-def word(en, ja, kind):
+def word(en, ja, kind, pos=""):
     w = {"en": en, "ja": ja}
+    if pos:
+        w["pos"] = pos           # 品詞（フラッシュの4択で、まちがいの選択肢を同じ品詞から選ぶのに使う）
     if yomi.get(en):
         w["yomi"] = yomi[en]
     if kind and kind != "単語":
@@ -43,7 +45,7 @@ for s in range(1, max(r["set"] for r in ao) + 1):
     f, a = f"tango_ao_{s:02d}.pdf", f"tango_ao_{s:02d}_answers.pdf"
     ao_sets.append({
         "no": s, "from": first, "to": no,
-        "words": [word(r["en"], r["ja"], r["kind"]) for r in ws],
+        "words": [word(r["en"], r["ja"], r["kind"], r["pos"]) for r in ws],
         "print": {"file": f, "title": f"青 セット{s} プリント", "pages": pages(f),
                   "note": f"①前回（セット{prev}）のテスト・②④リスト・③テスト・⑥英文"},
         "answers": {"file": a, "title": f"青 セット{s} 解答", "pages": pages(a), "note": "先生用"},
@@ -60,7 +62,7 @@ for s, n in enumerate(sizes, 1):
     c3_sets.append({
         "no": s, "from": i + 1, "to": i + n,
         "when": f"{(s - 1) // 4 + 1}週目 {slots[(s - 1) % 4]}",
-        "words": [dict(word(r[2], r[3], r[5]), src=r[6]) for r in part],
+        "words": [dict(word(r[2], r[3], r[5], r[4]), src=r[6]) for r in part],
     })
     i += n
 

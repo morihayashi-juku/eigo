@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="タイマー">
+<title>タイマー｜英語 教材棚</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Maru+Gothic:wght@700;900&family=Lexend:wght@500;600&display=swap">
+<style>
+/* 覚える時間・解く時間のタイマー。大きい iPad でみんなに見せる。
+   覚える＝青、解く＝だいだい。終わると音（3回）と画面の点めつで知らせる。設定は localStorage `tango-timer`。 */
+:root{
+  --bg:#10161e; --panel:#19212c; --line:#2c3646; --ink:#f1f4f8; --muted:#94a1b2;
+  --oboe:#4f8fe8; --oboe-soft:#1b2c47; --toku:#e0873a; --toku-soft:#3a2716; --end:#e5484d;
+  --accent:var(--oboe); --accent-soft:var(--oboe-soft);
+  --f-disp:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-num:"Lexend","Helvetica Neue",Arial,sans-serif;
+}
+body.toku{--accent:var(--toku);--accent-soft:var(--toku-soft)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);-webkit-text-size-adjust:100%;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;display:flex;flex-direction:column;min-height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:max(14px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}
+.top h1{font-family:var(--f-disp);font-weight:900;font-size:1.35rem;margin:0;flex:1}
+.top a{color:var(--muted);font-size:.92rem;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+
+.flow{display:flex;gap:8px;flex-wrap:wrap;padding:14px max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}
+.flow button{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;text-align:left;line-height:1.25}
+.flow button b{display:block;font-size:1rem}
+.flow button small{color:var(--muted);font-size:.78rem}
+.flow button.o b{color:var(--oboe)} .flow button.t b{color:var(--toku)}
+.flow button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
+.flow a{align-self:center;color:var(--muted);font-size:.85rem;padding:0 6px}
+
+.main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 20px;position:relative}
+.mode{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:5px;gap:5px}
+.mode button{border:0;background:none;border-radius:12px;padding:10px 30px;font-family:var(--f-disp);font-weight:900;font-size:1.5rem;color:var(--muted)}
+.mode button[aria-pressed="true"].o{background:var(--oboe);color:#fff}
+.mode button[aria-pressed="true"].t{background:var(--toku);color:#fff}
+.label{margin-top:1.6vh;font-family:var(--f-disp);font-weight:900;font-size:min(5vw,6vh);color:var(--accent);min-height:1.3em;text-align:center}
+.clock{font-family:var(--f-num);font-weight:600;font-size:min(31vw,40vh);line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:.5vh 0}
+.ring{width:min(70vw,900px);height:16px;background:var(--panel);border-radius:8px;overflow:hidden}
+.ring span{display:block;height:100%;width:100%;background:var(--accent);transition:width .25s linear}
+body.last .clock{color:#ffd166} body.last .ring span{background:#ffd166}
+body.done .clock{color:var(--end)}
+body.flash{animation:fl 1s steps(2) 4}
+@keyframes fl{50%{background:#3a1215}}
+.mins{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:3vh}
+.mins button{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:66px;padding:10px 10px;font-family:var(--f-num);font-weight:600;font-size:1.3rem}
+.mins button small{font-family:var(--f-body);font-size:.75rem;color:var(--muted);margin-left:2px}
+.mins button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.mins button[aria-pressed="true"] small{color:#fff}
+.ctrl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:2.4vh}
+.ctrl button{border-radius:16px;padding:14px 26px;font-weight:700;font-size:1.15rem;background:var(--panel);border:1px solid var(--line)}
+.ctrl .go{background:var(--accent);border-color:var(--accent);color:#fff;font-family:var(--f-disp);font-weight:900;font-size:1.6rem;padding:14px 48px;min-width:240px}
+.foot{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:.88rem;
+  padding:0 20px max(14px,env(safe-area-inset-bottom))}
+.foot label{display:inline-flex;align-items:center;gap:6px}
+body.running .mins,body.running .flow{opacity:.35;pointer-events:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>タイマー</h1>
+  <a href="../flash/">フラッシュ</a>
+  <a href="../#tango">教材棚へ</a>
+</header>
+
+<nav class="flow" id="flow" aria-label="授業の流れ"></nav>
+
+<main class="main">
+  <div class="mode" role="group" aria-label="何の時間">
+    <button type="button" class="o" data-mode="oboe">覚える</button>
+    <button type="button" class="t" data-mode="toku">解く</button>
+  </div>
+  <div class="label" id="label"></div>
+  <div class="clock" id="clock" role="timer" aria-live="off">5:00</div>
+  <div class="ring"><span id="ring"></span></div>
+  <div class="mins" id="mins" role="group" aria-label="時間"></div>
+  <div class="ctrl">
+    <button type="button" id="minus">−30秒</button>
+    <button type="button" class="go" id="go">スタート</button>
+    <button type="button" id="plus">＋30秒</button>
+    <button type="button" id="reset">もとにもどす</button>
+  </div>
+</main>
+
+<div class="foot">
+  <label><input type="checkbox" id="sound" checked> 終わったら音を鳴らす</label>
+  <label><input type="checkbox" id="half"> 半分と残り1分でも鳴らす</label>
+  <button type="button" id="test" style="background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted)">音を試す</button>
+</div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+};
+/* 授業の流れ（40分）。分は先生が変えられる（最後に使った時間を覚えておく） */
+const FLOW = [
+  {id: "s1", mode: "toku", name: "① 前回の単語テスト", min: 5},
+  {id: "s2", mode: "oboe", name: "② 単語を覚える", min: 5},
+  {id: "s3", mode: "toku", name: "③ 意味を書くテスト", min: 8},
+  {id: "s4", mode: "oboe", name: "④ もう一度覚える", min: 4},
+  {id: "s6", mode: "toku", name: "⑥ 英文の意味を書く", min: 8},
+];
+const MINS = [1, 2, 3, 4, 5, 6, 7, 8, 10, 15];
+let S = Object.assign({mode: "oboe", step: "s2", sec: {oboe: 300, toku: 480}, stepSec: {}, sound: true, half: false}, store.get("tango-timer", {}));
+const save = () => store.set("tango-timer", S);
+
+let total = 0, left = 0, endAt = 0, tick = 0, running = false, wake = null, rang = {};
+
+const fmt = s => { s = Math.max(0, Math.ceil(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+function draw() {
+  document.body.classList.toggle("toku", S.mode === "toku");
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === S.mode));
+  const step = FLOW.find(f => f.id === S.step);
+  $("#label").textContent = step ? step.name : (S.mode === "oboe" ? "覚える時間" : "解く時間");
+  $("#flow").innerHTML = FLOW.map(f => `<button type="button" class="${f.mode === "oboe" ? "o" : "t"}" data-step="${f.id}" aria-pressed="${f.id === S.step}"><b>${f.name}</b><small>${f.mode === "oboe" ? "覚える" : "解く"}・${fmt(stepSec(f)).replace(/:00$/, "分").replace(/^(\d+):(\d+)$/, "$1分$2秒")}</small></button>`).join("")
+    + `<a href="../flash/">⑤ フラッシュは別の画面</a>`;
+  $("#mins").innerHTML = MINS.map(m => `<button type="button" data-min="${m}" aria-pressed="${total === m * 60}">${m}<small>分</small></button>`).join("");
+  $("#sound").checked = S.sound; $("#half").checked = S.half;
+  show();
+}
+const stepSec = f => S.stepSec[f.id] || f.min * 60;
+function show() {
+  $("#clock").textContent = fmt(left);
+  $("#ring").style.width = (total ? 100 * left / total : 0) + "%";
+  document.body.classList.toggle("last", running && left <= 60 && left > 0);
+  $("#go").textContent = running ? "一時停止" : (left < total && left > 0 ? "つづける" : "スタート");
+}
+function setTime(sec) {
+  stop(); total = left = Math.max(10, sec); rang = {};
+  document.body.classList.remove("done", "flash");
+  if (S.step) S.stepSec[S.step] = total; else S.sec[S.mode] = total;
+  save(); draw();
+}
+
+/* 音：iPad でも鳴るよう、最初のタップで AudioContext を用意する */
+let ac = null;
+function audio() { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); } if (ac && ac.state === "suspended") ac.resume(); return ac; }
+function beep(times = 3, freq = 880) {
+  const a = audio(); if (!a) return;
+  for (let i = 0; i < times; i++) {
+    const t = a.currentTime + i * .5, o = a.createOscillator(), g = a.createGain();
+    o.type = "sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.6, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .38);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + .4);
+  }
+}
+
+async function start() {
+  audio();
+  if (left <= 0) left = total;
+  document.body.classList.remove("done", "flash");
+  running = true; endAt = Date.now() + left * 1000;
+  document.body.classList.add("running");
+  try { if ("wakeLock" in navigator) wake = await navigator.wakeLock.request("screen"); } catch (e) {}
+  clearInterval(tick); tick = setInterval(step, 200); show();
+}
+function stop() {
+  running = false; clearInterval(tick); document.body.classList.remove("running", "last");
+  if (wake) { wake.release().catch(() => {}); wake = null; }
+}
+function step() {
+  left = (endAt - Date.now()) / 1000;
+  if (S.half && S.sound) {
+    if (!rang.half && total >= 120 && left <= total / 2) { rang.half = true; beep(1, 660); }
+    if (!rang.one && total > 90 && left <= 60) { rang.one = true; beep(2, 660); }
+  }
+  if (left <= 0) {
+    left = 0; stop(); show();
+    $("#label").textContent = (S.mode === "oboe" ? "覚える時間" : "解く時間") + "　おわり！";
+    document.body.classList.add("done", "flash");
+    if (S.sound) beep(3);
+    return;
+  }
+  show();
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.mode) { S.mode = b.dataset.mode; S.step = null; setTime(S.sec[S.mode]); }
+  else if (b.dataset.step) { const f = FLOW.find(x => x.id === b.dataset.step); S.mode = f.mode; S.step = f.id; setTime(stepSec(f)); }
+  else if (b.dataset.min) setTime(+b.dataset.min * 60);
+});
+$("#go").addEventListener("click", () => running ? (stop(), show()) : start());
+$("#reset").addEventListener("click", () => { stop(); left = total; rang = {}; document.body.classList.remove("done", "flash"); draw(); });
+const adjust = d => {
+  if (running) { endAt += d * 1000; left = (endAt - Date.now()) / 1000; if (left > total) total = Math.ceil(left); show(); return; }
+  setTime(Math.max(10, (left < total ? Math.round(left) : total) + d));
+};
+$("#minus").addEventListener("click", () => adjust(-30));
+$("#plus").addEventListener("click", () => adjust(30));
+$("#sound").addEventListener("change", e => { S.sound = e.target.checked; save(); });
+$("#half").addEventListener("change", e => { S.half = e.target.checked; save(); });
+$("#test").addEventListener("click", () => beep(3));
+document.addEventListener("keydown", e => { if (e.key === " ") { e.preventDefault(); $("#go").click(); } });
+document.addEventListener("visibilitychange", () => { if (running && !document.hidden) step(); });
+
+/* はじめの時間：?step=s3 や ?mode=toku&min=8 で開ける */
+const q = new URLSearchParams(location.search);
+if (q.get("step") && FLOW.some(f => f.id === q.get("step"))) { const f = FLOW.find(x => x.id === q.get("step")); S.mode = f.mode; S.step = f.id; }
+else if (q.get("mode")) { S.mode = q.get("mode") === "toku" ? "toku" : "oboe"; S.step = null; }
+const f0 = FLOW.find(f => f.id === S.step);
+total = left = q.get("min") ? +q.get("min") * 60 : (f0 ? stepSec(f0) : S.sec[S.mode]);
+draw();
+</script>
+</body>
+</html>

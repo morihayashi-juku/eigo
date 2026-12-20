@@ -11,7 +11,7 @@
 | 2人用 | 2人の週ごとの教材づくり | `pdf/w*`・`data/futari.json`・`tools/week*.py`・`tools/eigolib.py` |
 | 新しく入った子用 | 新しい子の教材・宿題づくり | `pdf/n*`・`data/hitori.json`・`tools/n*.py` |
 | サイト運営用 | 画面・印刷のしくみ、単元の一覧、データの点検、このメモの整理 | `index.html`・`assets/`・`lib/`・`data/common.json`・`tools/check_site.py`・`CLAUDE.md`・`README.md` |
-| 英単語用 | 英単語（回転式）のリスト・セットのプリント・フラッシュ | `pdf/tango_*`・`data/tango.json`・`tools/tango/`・`flash/` |
+| 英単語用 | 英単語（回転式）のリスト・セットのプリント・フラッシュ・タイマー | `pdf/tango_*`・`data/tango.json`・`tools/tango/`・`flash/`・`timer/` |
 - サイト運営用のチャットは、教材（PDF や futari.json・hitori.json の中身）を作らない。データの形を変えるときは、2つの JSON とこのメモの説明を一緒に直し、`tools/check_site.py` が通るようにする。
 - どのチャットも、作業の前と push の前に `git pull` する。push のあと1〜2分で https://morihayashi-juku.github.io/eigo/ に反映される。
 
@@ -28,6 +28,9 @@
   `python3 tools/tango/build_data.py` で `data/tango.json`（画面とフラッシュが読む一覧）を作る（手で書きかえない）。最後に `python3 tools/check_site.py`。
 - 画面：`#tango/ao`・`#tango/chu3`。「今ここ」のセットはその端末に残る（localStorage `tango-cur`。フラッシュと共通）。「セット○へ進む」で次へ。
 - フラッシュ：`flash/?list=ao&set=3` で開く。難しさ（ふつう＝英語だけ見て意味を書く／やさしい＝意味の4択ア〜エ。まちがいの3つは同じセット→同じリストの同じ品詞から。変化形や同じ意味は入れない）、秒数（5・6・7・8・10秒・タップで進む）、意味（最後にまとめて／1語ずつ）、英語の音声（なし・1回・2回。端末の読み上げ機能 speechSynthesis・en-US・少しゆっくり）、読み、順番（ランダム／リストの順）をえらぶ。答え合わせの🔊でも1語ずつ聞ける。読み上げがおかしい語は flash/index.html の `SAY`（例：単独の I → "eye"）に足す。最後に答え合わせの一覧（意味をかくせる）。設定は localStorage `tango-flash`。
+
+- タイマー（12/20 追加）：`timer/`。「覚える」（青）と「解く」（だいだい）を切りかえ、1〜15分（±30秒）。授業の流れ①②③④⑥のボタンでその時間に（①解く5分・②覚える5分・③解く8分・④覚える4分・⑥解く8分。変えた時間は覚えておく）。
+  `timer/?step=s3` や `timer/?mode=toku&min=8` で開ける。終わると音3回と画面の点めつ（半分・残り1分の音も選べる）。英単語画面の「タイマー」ボタン・授業の流れの①〜⑥・上のタブから開く。設定は localStorage `tango-timer`。
 
 ## サイトのしくみ（11/3 に作り直し・12/20 英単語を足した）
 - 画面は4つ：`#tango`（英単語・最初に開く）／`#futari`（2人）／`#hitori`（新しく入った子）／`#tangen`（単元別）。

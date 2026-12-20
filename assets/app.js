@@ -146,6 +146,7 @@ function renderUnits() {
 /* ------------------------------------------------------------ 画面：英単語（回転式） */
 let tcur = store.get("tango-cur", {});                // リストごとの今のセット（フラッシュと同じ保存）
 const flashUrl = (lid, no) => `flash/?list=${lid}&set=${no}`;
+const ICON_TIMER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>';
 const ICON_FLASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8M10 9.5l4 2.5-4 2.5z"/></svg>';
 function renderTango(lid) {
   const lists = D.tango.lists;
@@ -166,6 +167,7 @@ function renderTango(lid) {
     <div class="acts">
       <a class="btn key" href="${flashUrl(l.id, x.no)}">${ICON_FLASH}フラッシュをはじめる</a>
       ${s.groups.length ? `<button type="button" class="btn primary" data-act="printset" data-track="${l.id}" data-set="${esc(s.id)}">${ICON_PRINT}セット${x.no}をまとめて印刷</button>` : ""}
+      <a class="btn" href="timer/">${ICON_TIMER}タイマー</a>
       <button type="button" class="btn" data-act="tcur" data-l="${l.id}" data-no="${prevNo}">← セット${prevNo}</button>
       <button type="button" class="btn" data-act="tcur" data-l="${l.id}" data-no="${nextNo}">セット${nextNo}へ進む →</button>
     </div>
@@ -193,7 +195,8 @@ function renderTango(lid) {
     <aside class="side">
       <div class="panel"><h2>${esc(l.longName)}</h2><p>${esc(l.about)}</p></div>
       <div class="panel"><h2>授業の流れ（40分）</h2><ol class="flow">
-        <li>① 前回の単語テスト</li><li>② 単語を覚える</li><li>③ 意味を書くテスト</li><li>④ もう一度覚える（③でまちがえた単語）</li><li>⑤ フラッシュ</li><li>⑥ 覚えた単語で英文の意味を書く</li></ol>
+        <li><a href="timer/?step=s1">① 前回の単語テスト</a></li><li><a href="timer/?step=s2">② 単語を覚える</a></li><li><a href="timer/?step=s3">③ 意味を書くテスト</a></li><li><a href="timer/?step=s4">④ もう一度覚える（③でまちがえた単語）</a></li><li><a href="flash/">⑤ フラッシュ</a></li><li><a href="timer/?step=s6">⑥ 覚えた単語で英文の意味を書く</a></li></ol>
+        <p class="muted">①〜④・⑥を押すと、その時間のタイマーが開きます。</p>
         <p class="muted">プリントは①→②④→③→⑥の順の4ページ。①は前のセットの単語（セット1は最後のセット）。</p></div>
       <div class="panel"><h2>フラッシュ</h2><p>大きい iPad で全員に見せる。セットと秒数をえらんで「はじめる」。最後に答え合わせの一覧が出ます。</p>
         <a class="btn" href="flash/">${ICON_FLASH}フラッシュを開く</a></div>

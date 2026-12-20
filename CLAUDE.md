@@ -27,7 +27,7 @@
   `python3 tools/tango/print_set.py 5` でセット5のプリントと解答を pdf/ に書き出す。単語や英文を直したら、そのセットと**次のセット**（①に入るため）を作り直す。
   `python3 tools/tango/build_data.py` で `data/tango.json`（画面とフラッシュが読む一覧）を作る（手で書きかえない）。最後に `python3 tools/check_site.py`。
 - 画面：`#tango/ao`・`#tango/chu3`。「今ここ」のセットはその端末に残る（localStorage `tango-cur`。フラッシュと共通）。「セット○へ進む」で次へ。
-- フラッシュ：`flash/?list=ao&set=3` で開く。秒数（2〜5秒・タップで進む）、意味（最後にまとめて／1語ずつ）、読み、順番（ランダム／リストの順）をえらぶ。最後に答え合わせの一覧（意味をかくせる）。設定は localStorage `tango-flash`。
+- フラッシュ：`flash/?list=ao&set=3` で開く。秒数（5・6・7・8・10秒・タップで進む）、意味（最後にまとめて／1語ずつ）、英語の音声（なし・1回・2回。端末の読み上げ機能 speechSynthesis・en-US・少しゆっくり）、読み、順番（ランダム／リストの順）をえらぶ。答え合わせの🔊でも1語ずつ聞ける。最後に答え合わせの一覧（意味をかくせる）。設定は localStorage `tango-flash`。
 
 ## サイトのしくみ（11/3 に作り直し・12/20 英単語を足した）
 - 画面は4つ：`#tango`（英単語・最初に開く）／`#futari`（2人）／`#hitori`（新しく入った子）／`#tangen`（単元別）。

@@ -58,6 +58,8 @@ h2{font-family:var(--f-disp);font-size:1.05rem;margin:22px 0 10px;color:var(--mu
 .big{background:var(--accent);color:#fff;border:0;border-radius:16px;padding:18px 40px;font-family:var(--f-disp);font-weight:900;font-size:1.6rem}
 .ghost{background:none;border:1px solid var(--line);border-radius:14px;padding:14px 22px;font-weight:700;color:var(--muted)}
 .hint{color:var(--muted);font-size:.9rem;margin:10px 0 0}
+.ghost.mini{padding:7px 14px;font-size:.9rem}
+.alist .e .say{border:0;background:none;color:var(--muted);font-size:1rem;margin-left:8px;padding:2px 6px;vertical-align:middle}
 
 /* ---------- フラッシュ */
 #flash{flex-direction:column;height:100vh;height:100dvh;position:relative;overflow:hidden}
@@ -117,6 +119,7 @@ h2{font-family:var(--f-disp);font-size:1.05rem;margin:22px 0 10px;color:var(--mu
   <div class="opts">
     <div class="opt"><span>1語の時間</span><div class="seg small" role="group" aria-label="1語の時間" id="o-sec"></div></div>
     <div class="opt"><span>意味</span><div class="seg small" role="group" aria-label="意味を出すか" id="o-mean"></div></div>
+    <div class="opt"><span>英語の音声</span><div class="seg small" role="group" aria-label="英語の音声" id="o-voice"></div><button type="button" class="ghost mini" id="v-test">試しに聞く</button></div>
     <div class="opt"><span>読み（カタカナ）</span><div class="seg small" role="group" aria-label="読みを出すか" id="o-yomi"></div></div>
     <div class="opt"><span>順番</span><div class="seg small" role="group" aria-label="順番" id="o-order"></div></div>
   </div>
@@ -125,7 +128,7 @@ h2{font-family:var(--f-disp);font-size:1.05rem;margin:22px 0 10px;color:var(--mu
     <button type="button" class="big" id="start">はじめる</button>
     <button type="button" class="ghost" id="fs">全画面にする</button>
   </div>
-  <p class="hint">フラッシュ中：まん中をタップで一時停止／左右のはしをタップで前・次へ。キーボードなら スペース・← →・Esc。</p>
+  <p class="hint">音声はその端末の読み上げを使います（iPad は消音スイッチ・音量を確認）。フラッシュ中：まん中をタップで一時停止／左右のはしをタップで前・次へ。キーボードなら スペース・← →・Esc。</p>
 </section>
 
 <!-- フラッシュ -->
@@ -165,12 +168,14 @@ const store = {
 };
 
 /* 設定（この端末に残す）。cur＝リストごとに最後に使ったセット（教材棚の「今ここ」と同じ） */
-let S = Object.assign({list: "ao", sec: 3, mean: "end", yomi: true, order: "rand", sel: {}}, store.get("tango-flash", {}));
+let S = Object.assign({list: "ao", sec: 5, mean: "end", yomi: true, order: "rand", voice: 1, sel: {}}, store.get("tango-flash", {}));
+if (S.sec && S.sec < 5) S.sec = 5;                     // 12/20：2〜4秒はなくした
 let cur = store.get("tango-cur", {});
 let DATA = null;
 
 const OPTS = {
-  sec: [[2, "2秒"], [3, "3秒"], [4, "4秒"], [5, "5秒"], [0, "タップで進む"]],
+  sec: [[5, "5秒"], [6, "6秒"], [7, "7秒"], [8, "8秒"], [10, "10秒"], [0, "タップで進む"]],
+  voice: [[0, "なし"], [1, "1回"], [2, "2回"]],
   mean: [["end", "最後にまとめて"], ["each", "1語ずつ出す"]],
   yomi: [[true, "出す"], [false, "出さない"]],
   order: [["rand", "ランダム"], ["list", "リストの順"]],
@@ -189,7 +194,7 @@ function drawSetup() {
   $("#sets").innerHTML = l.sets.map(x => `<button type="button" data-set="${x.no}" aria-pressed="${x.no === s.no}" class="${cur[l.id] === x.no ? "last" : ""}"><b>${x.no}</b><small>${x.words.length}語</small></button>`).join("");
   $("#preview").innerHTML = `<span class="ttl">${esc(l.name)} セット${s.no}（No.${s.from}〜${s.to}）${s.when ? "　" + esc(s.when) : ""}${cur[l.id] === s.no ? "　・前回使ったセット" : ""}</span>` +
     s.words.map(w => `<span>${esc(w.en)}</span>`).join("");
-  seg($("#o-sec"), "sec", OPTS.sec); seg($("#o-mean"), "mean", OPTS.mean); seg($("#o-yomi"), "yomi", OPTS.yomi); seg($("#o-order"), "order", OPTS.order);
+  seg($("#o-sec"), "sec", OPTS.sec); seg($("#o-mean"), "mean", OPTS.mean); seg($("#o-yomi"), "yomi", OPTS.yomi); seg($("#o-order"), "order", OPTS.order); seg($("#o-voice"), "voice", OPTS.voice);
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -198,12 +203,35 @@ document.addEventListener("click", e => {
   else if (b.dataset.k) { S[b.dataset.k] = JSON.parse(b.dataset.v); save(); drawSetup(); }
 });
 
+/* ---------- 英語の音声（ブラウザの読み上げ。iPad はそのまま使える・ネットなしでも動く） */
+const TTS = "speechSynthesis" in window;
+let enVoice = null;
+function pickVoice() {
+  if (!TTS) return;
+  const vs = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+  enVoice = vs.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Google US|Aaron|Nicky/i.test(v.name))
+         || vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0] || null;
+}
+if (TTS) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+const sayText = en => en.replace(/\s*\/.*$/, "").replace(/～/g, " ").replace(/\s+/g, " ").trim();   // 「OK / O.K.」→ OK、「Let's ～.」→ Let's
+function speak(en, times = 1) {
+  if (!TTS || !times) return;
+  speechSynthesis.cancel();
+  for (let i = 0; i < times; i++) {
+    const u = new SpeechSynthesisUtterance(sayText(en));
+    u.lang = "en-US"; if (enVoice) u.voice = enVoice; u.rate = .85;
+    speechSynthesis.speak(u);
+  }
+}
+$("#v-test").addEventListener("click", () => { if (!TTS) alert("この端末では音声が使えません。"); else speak("Hello. Let's study English.", 1); });
+
 /* ---------- フラッシュ */
 let deck = [], pos = 0, timer = null, tStart = 0, paused = false, phase = "word", raf = 0, wake = null, setNow = null;
 const show = id => { document.querySelectorAll(".screen").forEach(x => x.classList.toggle("on", x.id === id)); };
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 async function start(reorder = true) {
+  if (TTS && S.voice) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); }
   const l = L(); setNow = selSet();
   if (reorder || !deck.length) deck = S.order === "rand" ? shuffle(setNow.words) : setNow.words.slice();
   cur[l.id] = setNow.no; store.set("tango-cur", cur);
@@ -235,6 +263,7 @@ function showWord() {
   $("#f-word").textContent = w.en; fit($("#f-word"), w.en);
   $("#f-yomi").textContent = S.yomi ? (w.yomi || "") : "";
   $("#f-mean").textContent = w.ja; $("#f-mean").className = "mean";
+  speak(w.en, S.voice);
   $("#f-pos").textContent = `${pos + 1} / ${deck.length}`;
   [...$("#f-dots").children].forEach((d, i) => d.className = i < pos ? "done" : i === pos ? "now" : "");
   runBar(S.sec * 1000, () => S.mean === "each" ? showMean() : next());
@@ -265,12 +294,12 @@ function pause(on) {
   if (on) { cancelAnimationFrame(raf); runBar.elapsed = performance.now() - tStart; }
   else if (runBar.ms) runBar(runBar.ms, runBar.done);
 }
-function stop() { clearTimeout(timer); cancelAnimationFrame(raf); paused = false; $("#paused").classList.remove("on"); if (wake) { wake.release().catch(() => {}); wake = null; } }
+function stop() { if (TTS) speechSynthesis.cancel(); clearTimeout(timer); cancelAnimationFrame(raf); paused = false; $("#paused").classList.remove("on"); if (wake) { wake.release().catch(() => {}); wake = null; } }
 function finish() {
   stop();
   const l = L();
   $("#a-sub").textContent = `${l.longName}　セット${setNow.no}（${deck.length}語）　出てきた順です。`;
-  $("#alist").innerHTML = deck.map((w, i) => `<li><span class="n">${i + 1}</span><span class="e">${esc(w.en)}</span><span class="j">${esc(w.ja)}</span></li>`).join("");
+  $("#alist").innerHTML = deck.map((w, i) => `<li><span class="n">${i + 1}</span><span class="e">${esc(w.en)}${TTS ? `<button type="button" class="say" data-say="${esc(w.en)}" aria-label="${esc(w.en)}を聞く">🔊</button>` : ""}</span><span class="j">${esc(w.ja)}</span></li>`).join("");
   $("#alist").classList.toggle("hide", $("#a-hide").getAttribute("aria-pressed") === "true");
   show("answers"); window.scrollTo(0, 0);
 }
@@ -291,7 +320,10 @@ $("#a-hide").addEventListener("click", e => {
   const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
   e.currentTarget.setAttribute("aria-pressed", on); $("#alist").classList.toggle("hide", on);
 });
-$("#alist").addEventListener("click", e => { const li = e.target.closest("li"); if (li) li.classList.toggle("show"); });
+$("#alist").addEventListener("click", e => {
+  const b = e.target.closest("[data-say]"); if (b) { speak(b.dataset.say, 1); return; }
+  const li = e.target.closest("li"); if (li) li.classList.toggle("show");
+});
 $("#fs").addEventListener("click", () => {
   const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
   if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);

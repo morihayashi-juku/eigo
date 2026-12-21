@@ -136,8 +136,8 @@
      "print": {
       "file": "tango_ao_01.pdf",
       "title": "青 セット1 プリント",
-      "pages": 4,
-      "note": "①前回（セット23）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット23）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_01_answers.pdf",
@@ -275,8 +275,8 @@
      "print": {
       "file": "tango_ao_02.pdf",
       "title": "青 セット2 プリント",
-      "pages": 4,
-      "note": "①前回（セット1）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット1）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_02_answers.pdf",
@@ -416,8 +416,8 @@
      "print": {
       "file": "tango_ao_03.pdf",
       "title": "青 セット3 プリント",
-      "pages": 4,
-      "note": "①前回（セット2）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット2）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_03_answers.pdf",
@@ -570,8 +570,8 @@
      "print": {
       "file": "tango_ao_04.pdf",
       "title": "青 セット4 プリント",
-      "pages": 4,
-      "note": "①前回（セット3）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット3）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_04_answers.pdf",
@@ -710,8 +710,8 @@
      "print": {
       "file": "tango_ao_05.pdf",
       "title": "青 セット5 プリント",
-      "pages": 4,
-      "note": "①前回（セット4）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット4）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_05_answers.pdf",
@@ -852,8 +852,8 @@
      "print": {
       "file": "tango_ao_06.pdf",
       "title": "青 セット6 プリント",
-      "pages": 4,
-      "note": "①前回（セット5）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット5）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_06_answers.pdf",
@@ -991,8 +991,8 @@
      "print": {
       "file": "tango_ao_07.pdf",
       "title": "青 セット7 プリント",
-      "pages": 4,
-      "note": "①前回（セット6）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット6）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_07_answers.pdf",
@@ -1131,8 +1131,8 @@
      "print": {
       "file": "tango_ao_08.pdf",
       "title": "青 セット8 プリント",
-      "pages": 4,
-      "note": "①前回（セット7）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット7）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_08_answers.pdf",
@@ -1274,8 +1274,8 @@
      "print": {
       "file": "tango_ao_09.pdf",
       "title": "青 セット9 プリント",
-      "pages": 4,
-      "note": "①前回（セット8）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット8）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_09_answers.pdf",
@@ -1417,8 +1417,8 @@
      "print": {
       "file": "tango_ao_10.pdf",
       "title": "青 セット10 プリント",
-      "pages": 4,
-      "note": "①前回（セット9）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット9）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_10_answers.pdf",
@@ -1557,8 +1557,8 @@
      "print": {
       "file": "tango_ao_11.pdf",
       "title": "青 セット11 プリント",
-      "pages": 4,
-      "note": "①前回（セット10）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット10）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_11_answers.pdf",
@@ -1699,8 +1699,8 @@
      "print": {
       "file": "tango_ao_12.pdf",
       "title": "青 セット12 プリント",
-      "pages": 4,
-      "note": "①前回（セット11）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット11）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_12_answers.pdf",
@@ -1840,8 +1840,8 @@
      "print": {
       "file": "tango_ao_13.pdf",
       "title": "青 セット13 プリント",
-      "pages": 4,
-      "note": "①前回（セット12）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット12）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_13_answers.pdf",
@@ -1982,8 +1982,8 @@
      "print": {
       "file": "tango_ao_14.pdf",
       "title": "青 セット14 プリント",
-      "pages": 4,
-      "note": "①前回（セット13）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット13）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_14_answers.pdf",
@@ -2123,8 +2123,8 @@
      "print": {
       "file": "tango_ao_15.pdf",
       "title": "青 セット15 プリント",
-      "pages": 4,
-      "note": "①前回（セット14）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット14）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_15_answers.pdf",
@@ -2268,8 +2268,8 @@
      "print": {
       "file": "tango_ao_16.pdf",
       "title": "青 セット16 プリント",
-      "pages": 4,
-      "note": "①前回（セット15）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット15）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_16_answers.pdf",
@@ -2410,8 +2410,8 @@
      "print": {
       "file": "tango_ao_17.pdf",
       "title": "青 セット17 プリント",
-      "pages": 4,
-      "note": "①前回（セット16）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット16）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_17_answers.pdf",
@@ -2553,8 +2553,8 @@
      "print": {
       "file": "tango_ao_18.pdf",
       "title": "青 セット18 プリント",
-      "pages": 4,
-      "note": "①前回（セット17）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット17）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_18_answers.pdf",
@@ -2696,8 +2696,8 @@
      "print": {
       "file": "tango_ao_19.pdf",
       "title": "青 セット19 プリント",
-      "pages": 4,
-      "note": "①前回（セット18）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット18）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_19_answers.pdf",
@@ -2839,8 +2839,8 @@
      "print": {
       "file": "tango_ao_20.pdf",
       "title": "青 セット20 プリント",
-      "pages": 4,
-      "note": "①前回（セット19）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット19）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_20_answers.pdf",
@@ -2982,8 +2982,8 @@
      "print": {
       "file": "tango_ao_21.pdf",
       "title": "青 セット21 プリント",
-      "pages": 4,
-      "note": "①前回（セット20）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット20）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_21_answers.pdf",
@@ -3126,8 +3126,8 @@
      "print": {
       "file": "tango_ao_22.pdf",
       "title": "青 セット22 プリント",
-      "pages": 4,
-      "note": "①前回（セット21）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット21）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_22_answers.pdf",
@@ -3245,8 +3245,8 @@
      "print": {
       "file": "tango_ao_23.pdf",
       "title": "青 セット23 プリント",
-      "pages": 4,
-      "note": "①前回（セット22）のテスト・②④リスト・③テスト・⑥英文"
+      "pages": 5,
+      "note": "①前回（セット22）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"
      },
      "answers": {
       "file": "tango_ao_23_answers.pdf",

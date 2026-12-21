@@ -47,7 +47,7 @@ for s in range(1, max(r["set"] for r in ao) + 1):
         "no": s, "from": first, "to": no,
         "words": [word(r["en"], r["ja"], r["kind"], r["pos"]) for r in ws],
         "print": {"file": f, "title": f"青 セット{s} プリント", "pages": pages(f),
-                  "note": f"①前回（セット{prev}）のテスト・②④リスト・③テスト・⑥英文"},
+                  "note": f"①前回（セット{prev}）のテスト・②④リスト・③テスト・⑤フラッシュ解答用紙・⑥英文"},
         "answers": {"file": a, "title": f"青 セット{s} 解答", "pages": pages(a), "note": "先生用"},
     })
 

@@ -197,7 +197,7 @@ function renderTango(lid) {
       <div class="panel"><h2>授業の流れ（40分）</h2><ol class="flow">
         <li><a href="timer/?step=s1">① 前回の単語テスト</a></li><li><a href="timer/?step=s2">② 単語を覚える</a></li><li><a href="timer/?step=s3">③ 意味を書くテスト</a></li><li><a href="timer/?step=s4">④ もう一度覚える（③でまちがえた単語）</a></li><li><a href="flash/">⑤ フラッシュ</a></li><li><a href="timer/?step=s6">⑥ 覚えた単語で英文の意味を書く</a></li></ol>
         <p class="muted">①〜④・⑥を押すと、その時間のタイマーが開きます。</p>
-        <p class="muted">プリントは①→②④→③→⑥の順の4ページ。①は前のセットの単語（セット1は最後のセット）。</p></div>
+        <p class="muted">プリントは①→②④→③→⑤（フラッシュの解答用紙）→⑥の順の5ページ。①は前のセットの単語（セット1は最後のセット）。</p></div>
       <div class="panel"><h2>フラッシュ</h2><p>大きい iPad で全員に見せる。セットと秒数をえらんで「はじめる」。最後に答え合わせの一覧が出ます。</p>
         <a class="btn" href="flash/">${ICON_FLASH}フラッシュを開く</a></div>
       <div class="panel"><h2>これまでの教材</h2><p><a href="#futari">2人</a>・<a href="#hitori">新しく入った子</a>・<a href="#tangen">単元別</a> は上のタブから見られます。</p></div>

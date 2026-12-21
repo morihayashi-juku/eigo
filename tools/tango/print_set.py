@@ -1,6 +1,6 @@
 """英単語回転リスト（青）セットごとのプリントを作る。
 使い方: python3 tools/tango/print_set.py 1　（引数なしなら全セット）
-pdf/tango_ao_{2けた}.pdf（プリント4ページ）と pdf/tango_ao_{2けた}_answers.pdf（解答1ページ）を書き出す。
+pdf/tango_ao_{2けた}.pdf（プリント5ページ）と pdf/tango_ao_{2けた}_answers.pdf（解答1ページ）を書き出す。
 """
 import json, random, sys, html
 from pathlib import Path
@@ -47,7 +47,9 @@ body { font-family: 'Noto Sans CJK JP', sans-serif; color: #222; margin: 0; }
 .name span { display: inline-block; border-bottom: 1px solid #333; width: 42mm; }
 .tag { display: inline-block; background: #2b6cb0; color: #fff; border-radius: 4px;
        padding: 1px 8px; font-size: 10.5pt; margin-right: 6px; }
-.tag.g { background: #2f855a; } .tag.o { background: #c05621; } .tag.p { background: #6b46c1; }
+.tag.g { background: #2f855a; } .tag.b { background: #2c7a7b; }
+.test.fl .ln { border-bottom: 1px solid #bbb; }
+.test.fl .q { font-size: 15pt; font-weight: 700; color: #2c7a7b; width: 11mm; padding-top: 3mm; } .tag.o { background: #c05621; } .tag.p { background: #6b46c1; }
 .note { font-size: 10pt; color: #444; margin: 4px 0 8px; }
 table { border-collapse: collapse; width: 100%; }
 .list td { border-bottom: 1px solid #bbb; padding: 0 6px; height: 11.2mm; vertical-align: middle; }
@@ -129,7 +131,20 @@ p3 = (f'<div class="page">{head("<span class=\'tag o\'>⑥ 文章</span>英文�
       f'<div class="note">今日覚えた単語を使った文です。日本語の意味を書こう。（注）は、まだ習っていない単語です。</div>'
       f'{ss}</div>')
 
-student = f'<html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{p4}{p1}{p2}{p3}</body></html>'
+# ⑤ フラッシュの解答用紙（順番はフラッシュのたびに変わるので、番号と書く欄だけ。答え合わせはフラッシュの最後の一覧で）
+def flash_page():
+    n = len(rows)
+    half = (n + 1) // 2
+    def col(a, b):
+        return '<table class="test fl">' + ''.join(
+            f'<tr><td class="q">{k}</td><td class="ln"></td><td class="chk"><span class="box"></span></td></tr>'
+            for k in range(a, b + 1)) + '</table>'
+    return (f'<div class="page">{head("<span class=\'tag b\'>⑤ フラッシュ</span>解答用紙", label)}'
+            f'<div class="note">画面に出た番号のところに意味を書こう（4つから選ぶときは ア〜エ）。まちがえたら□に✓。<span class="score">　　　／{n}</span></div>'
+            f'<div class="cols"><div>{col(1, half)}</div><div>{col(half + 1, n)}</div></div></div>')
+
+p5 = flash_page()
+student = f'<html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{p4}{p1}{p2}{p5}{p3}</body></html>'
 
 # 解答
 def ans_table(o, rows=rows):

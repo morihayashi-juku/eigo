@@ -70,6 +70,8 @@ data = {
     "_memo": "英単語（回転式）の一覧。tools/tango/build_data.py で作る（手で書きかえない）。フラッシュ（flash/）と英単語の画面が読む。",
     "lists": [
         {"id": "ao", "name": "青", "longName": "青（中1・中2）", "about": "必須400語。be動詞→一般動詞→疑問詞・can の順。過去形はセット9から少しずつ。授業＋宿題で回す。",
+         "extras": [{"file": "tango_ao_kihon_card.pdf", "title": "基本単語カード", "pages": pages("tango_ao_kihon_card.pdf"),
+                     "note": "途中から入った子に1回渡す。英文によく出る76語（セット1〜3＋be動詞・do・have・can・疑問詞）"}],
          "sets": ao_sets},
         {"id": "chu3", "name": "中3", "longName": "中3（青＋緑＋熟語）", "about": "青・緑・熟語◎をランダムにまぜた1025語。週4セット（月・木の授業と宿題）で2か月で1周。",
          "sets": c3_sets},

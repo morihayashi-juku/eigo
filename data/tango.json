@@ -6,6 +6,14 @@
    "name": "青",
    "longName": "青（中1・中2）",
    "about": "必須400語。be動詞→一般動詞→疑問詞・can の順。過去形はセット9から少しずつ。授業＋宿題で回す。",
+   "extras": [
+    {
+     "file": "tango_ao_kihon_card.pdf",
+     "title": "基本単語カード",
+     "pages": 1,
+     "note": "途中から入った子に1回渡す。英文によく出る76語（セット1〜3＋be動詞・do・have・can・疑問詞）"
+    }
+   ],
    "sets": [
     {
      "no": 1,

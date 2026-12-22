@@ -18,6 +18,8 @@ first_no = ALL.index(rows[0]) + 1
 pfirst = ALL.index(prows[0]) + 1
 yomi = json.load(open(HERE / 'yomi.json'))
 sent = json.load(open(HERE / 'sentences.json'))[str(SET)]
+sys.path.insert(0, str(HERE))
+import kihon                                  # 基本単語カードの単語と、⑥のヒント欄（12/22）
 
 def order(seed, n=None):
     idx = list(range(n if n else len(rows)))
@@ -72,6 +74,12 @@ table { border-collapse: collapse; width: 100%; }
 .sent .s { font-size: 15.5pt; font-weight: 600; }
 .sent .n { font-size: 9.5pt; color: #666; margin-left: 4px; }
 .sent .line { border-bottom: 1px solid #999; height: 11mm; }
+.hint { margin-top: 6mm; border-top: 2px dashed #999; padding-top: 3mm; }
+.hint .ht { font-size: 10.5pt; font-weight: 700; color: #555; margin-bottom: 2mm; }
+.hint .ht small { font-weight: 400; font-size: 8.5pt; color: #777; }
+.hint .hg { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5mm 5mm; font-size: 9.5pt; color: #444; }
+.hint .hg b { font-size: 11pt; margin-right: 4px; color: #222; }
+.hint .hy { font-size: 8pt; color: #888; margin-right: 4px; }
 .ans td { border-bottom: 1px solid #ddd; padding: 1.5px 4px; font-size: 9.5pt; line-height: 1.35; }
 .ans .en { font-weight: 700; width: 20mm; }
 h3 { font-size: 12pt; margin: 8px 0 4px; }
@@ -127,9 +135,16 @@ for k, s in enumerate(sent, 1):
     n = '　'.join(s.get('notes', []))
     ss += (f'<div class="sent"><div><span class="s">{k}. {esc(s["en"])}</span>'
            f'{f"<span class=n>（注）{esc(n)}</span>" if n else ""}</div><div class="line"></div></div>')
+hs = kihon.hints(SET, sent)
+hint = ''
+if hs:
+    hint = ('<div class="hint"><div class="ht">ヒント：前のセットの単語　<small>わからないときだけ見よう（点線で折ると かくせます）。'
+            'I・you・he・my・is・what などは「基本単語カード」を見よう。</small></div><div class="hg">'
+            + ''.join(f'<div><b>{esc(r["en"])}</b><span class="hy">{esc(yomi.get(r["en"], ""))}</span>{esc(r["ja"])}</div>' for r in hs)
+            + '</div></div>')
 p3 = (f'<div class="page">{head("<span class=\'tag o\'>⑥ 文章</span>英文の意味を書こう", label)}'
       f'<div class="note">今日覚えた単語を使った文です。日本語の意味を書こう。（注）は、まだ習っていない単語です。</div>'
-      f'{ss}</div>')
+      f'{ss}{hint}</div>')
 
 # ⑤ フラッシュの解答用紙（順番はフラッシュのたびに変わるので、番号と書く欄だけ。答え合わせはフラッシュの最後の一覧で）
 def flash_page():

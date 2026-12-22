@@ -39,6 +39,7 @@ async function loadData() {
                          {kind: "teacher", label: "先生用", items: [Object.assign({copies: 1}, x.answers)]}] : [],
     }))};
     for (const x of l.sets) for (const it of [x.print, x.answers]) if (it) ITEMS.set(it.file, it);
+    for (const it of l.extras || []) ITEMS.set(it.file, Object.assign({copies: 1}, it));
   }
   for (const t of TRACKS) {
     for (const it of [...(D[t].common || []), ...(D[t].old || [])]) ITEMS.set(it.file, it);
@@ -194,6 +195,7 @@ function renderTango(lid) {
     </div>
     <aside class="side">
       <div class="panel"><h2>${esc(l.longName)}</h2><p>${esc(l.about)}</p></div>
+      ${(l.extras || []).length ? `<div class="panel"><h2>途中から入った子へ</h2><p>⑥の英文に出る基本の単語は「基本単語カード」を1回渡して、手元で使ってもらう。それ以外の前のセットの単語は、⑥のページ下の「ヒント」欄にある。</p><div class="tiles">${l.extras.map(it => tile(ITEMS.get(it.file))).join("")}</div></div>` : ""}
       <div class="panel"><h2>授業の流れ（40分）</h2><ol class="flow">
         <li><a href="timer/?step=s1">① 前回の単語テスト</a></li><li><a href="timer/?step=s2">② 単語を覚える</a></li><li><a href="timer/?step=s3">③ 意味を書くテスト</a></li><li><a href="timer/?step=s4">④ もう一度覚える（③でまちがえた単語）</a></li><li><a href="flash/">⑤ フラッシュ</a></li><li><a href="timer/?step=s6">⑥ 覚えた単語で英文の意味を書く</a></li></ol>
         <p class="muted">①〜④・⑥を押すと、その時間のタイマーが開きます。</p>

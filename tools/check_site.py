@@ -74,6 +74,10 @@ for l in (tango or {}).get("lists", []):
     nos = [x["no"] for x in l["sets"]]
     if nos != list(range(1, len(nos) + 1)):
         err.append(f"tango {l['id']}: セットの番号が 1 からの連番になっていません")
+    for it in l.get("extras", []):
+        used.add(it["file"])
+        if not (ROOT / "pdf" / it["file"]).exists():
+            err.append(f"tango {l['id']}: pdf/{it['file']} がありません")
     for x in l["sets"]:
         if not x.get("words"):
             err.append(f"tango {l['id']} セット{x['no']}: 単語がありません")

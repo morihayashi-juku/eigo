@@ -115,10 +115,11 @@ body.yasashii .mean{display:none}
 <!-- 設定 -->
 <section id="setup" class="screen on" aria-labelledby="t-setup">
   <div class="head">
+    <button type="button" data-drawer-open></button>
     <h1 id="t-setup">英単語フラッシュ</h1>
     <div class="seg" role="group" aria-label="リスト" id="lists"></div>
     <a href="../timer/">タイマー</a>
-    <a href="../#tango">教材棚へ</a>
+    <a href="../#home">ホーム</a>
   </div>
 
   <h2>セットをえらぶ</h2>
@@ -161,6 +162,7 @@ body.yasashii .mean{display:none}
 <!-- 答え合わせ -->
 <section id="answers" class="screen" aria-labelledby="t-ans">
   <div class="head">
+    <button type="button" data-drawer-open></button>
     <h1 id="t-ans">答え合わせ</h1>
     <div class="seg small" role="group" aria-label="意味の表示"><button type="button" id="a-hide" aria-pressed="false">意味をかくす</button></div>
     <button type="button" class="ghost" id="a-again">順番を変えてもう一度</button>
@@ -386,5 +388,6 @@ fetch("../data/tango.json", {cache: "no-cache"}).then(r => r.json()).then(d => {
   drawSetup();
 }).catch(() => { $("#sets").innerHTML = '<p class="hint">単語の一覧（data/tango.json）が読めませんでした。ページを読みこみなおしてください。</p>'; });
 </script>
+<script src="../assets/drawer.js?v=20261222b" data-base="../" data-here="flash"></script>
 </body>
 </html>

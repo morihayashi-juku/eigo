@@ -202,19 +202,74 @@ function renderTango(lid) {
         <p class="muted">プリントは①→②④→③→⑤（フラッシュの解答用紙）→⑥の順の5ページ。①は前のセットの単語（セット1は最後のセット）。</p></div>
       <div class="panel"><h2>フラッシュ</h2><p>大きい iPad で全員に見せる。セットと秒数をえらんで「はじめる」。最後に答え合わせの一覧が出ます。</p>
         <a class="btn" href="flash/">${ICON_FLASH}フラッシュを開く</a></div>
-      <div class="panel"><h2>これまでの教材</h2><p><a href="#futari">2人</a>・<a href="#hitori">新しく入った子</a>・<a href="#tangen">単元別</a> は上のタブから見られます。</p></div>
+      <div class="panel"><h2>これまでの教材</h2><p><a href="#futari">2人</a>・<a href="#hitori">新しく入った子</a>・<a href="#tangen">単元別</a> は左上の「メニュー」からも開けます。</p></div>
     </aside>
+  </div>`;
+}
+
+/* ------------------------------------------------------------ 画面：ホーム（12/22） */
+const ICON_BIG = {
+  ao: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  chu3: '<rect x="3" y="5" width="14" height="16" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/>',
+  flash: '<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M8 21h8M10 9.5l4 2.5-4 2.5z"/>',
+  timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+  card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h4M7 14h10"/>',
+  old: '<path d="M4 19V5a1 1 0 0 1 1-1h5l2 2h7a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>',
+};
+const big = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_BIG[n]}</svg>`;
+function renderHome() {
+  tcur = store.get("tango-cur", {});
+  const nowCard = l => {
+    const no = tcur[l.id] || 1, x = l.sets.find(y => y.no === no) || l.sets[0], s = D[l.id].sets.find(y => y.no === x.no);
+    return `<section class="hm-now ${l.id}">
+      <div class="hm-lab">${esc(l.longName)}　今のセット</div>
+      <div class="hm-set"><span class="no">${x.no}</span><div><b>セット${x.no}</b><small>No.${x.from}〜${x.to}・${x.words.length}語${x.when ? "・" + esc(x.when) : ""}</small>
+        <small class="w">${x.words.slice(0, 6).map(w => esc(w.en)).join("・")} …</small></div></div>
+      <div class="hm-acts">
+        <a class="btn key" href="${flashUrl(l.id, x.no)}">${ICON_FLASH}フラッシュ</a>
+        ${s.groups.length ? `<button type="button" class="btn primary" data-act="printset" data-track="${l.id}" data-set="${esc(s.id)}">${ICON_PRINT}プリントを印刷</button>` : ""}
+        <a class="btn" href="#tango/${l.id}">セットの一覧へ</a>
+      </div></section>`;
+  };
+  const card = (href, icon, title, sub, cls = "", attrs = "") =>
+    `<a class="hm-card ${cls}" href="${href}"${attrs}>${big(icon)}<b>${title}</b><small>${sub}</small></a>`;
+  const kc = (D.tango.lists[0].extras || [])[0];
+  return `
+  <h1 class="hm-title">英語 教材棚</h1>
+  <p class="muted hm-sub">授業で使うものは、ここから開けます。どのページからでも左上の「メニュー」で行き来できます。</p>
+  <div class="hm-nows">${D.tango.lists.map(nowCard).join("")}</div>
+  <h2 class="hm-h">教材</h2>
+  <div class="hm-grid">
+    ${card("#tango/ao", "ao", "英単語プリント（青）", `中1・中2　${D.tango.lists[0].sets.length}セット・プリントと解答`, "c-ao")}
+    ${card("#tango/chu3", "chu3", "英単語（中3）", `青＋緑＋熟語　${D.tango.lists[1].sets.length}セット（フラッシュ用）`, "c-c3")}
+    ${kc ? `<button type="button" class="hm-card c-card" data-act="view" data-file="${esc(kc.file)}">${big("card")}<b>基本単語カード</b><small>途中から入った子に1回渡す（A4 1枚）</small></button>` : ""}
+  </div>
+  <h2 class="hm-h">授業で使う</h2>
+  <div class="hm-grid">
+    ${card("flash/", "flash", "フラッシュ", "大きい iPad で全員に見せる・4択もできる", "c-fl")}
+    ${card("timer/", "timer", "タイマー", "覚える時間・解く時間", "c-tm")}
+  </div>
+  <h2 class="hm-h">これまでの中1の教材</h2>
+  <div class="hm-grid small">
+    ${card("#futari", "old", "2人", "週ごとのプリント")}
+    ${card("#hitori", "old", "新しく入った子", "1回分ずつのプリント")}
+    ${card("#tangen", "old", "単元別", "見分け・否定文など")}
   </div>`;
 }
 
 /* ------------------------------------------------------------ 画面の切りかえ */
 function route() {
-  const [tab, sub] = (location.hash.replace(/^#/, "") || store.get("eigo-tab2", "tango")).split("/");
-  const t = ["tango", "futari", "hitori", "tangen"].includes(tab) ? tab : "tango";
-  store.set("eigo-tab2", t);
-  document.querySelectorAll(".tabs a").forEach(a => {
-    if (a.dataset.tab === t) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-  });
+  const [tab, sub] = (location.hash.replace(/^#/, "") || "home").split("/");
+  const t = ["home", "tango", "futari", "hitori", "tangen"].includes(tab) ? tab : "home";
+  const here = t === "tango" ? "tango-" + (sub || store.get("tango-list", "ao")) : t;
+  if (window.drawerSetHere) window.drawerSetHere(here);
+  const WHERE = {home: "", "tango-ao": "英単語：青（中1・中2）", "tango-chu3": "英単語：中3", futari: "これまで：2人", hitori: "これまで：新しく入った子", tangen: "これまで：単元別"};
+  $("#where").textContent = WHERE[here] || "";
+  if (t === "home") {
+    $("#app").innerHTML = renderHome();
+    document.title = "英語 教材棚";
+    window.scrollTo(0, 0); return;
+  }
   if (t === "tango") {
     const lid = sub || store.get("tango-list", "ao");
     store.set("tango-list", lid);

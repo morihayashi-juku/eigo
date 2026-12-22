@@ -69,9 +69,10 @@ body.running .mins,body.running .flow{opacity:.35;pointer-events:none}
 </head>
 <body>
 <header class="top">
+  <button type="button" data-drawer-open></button>
   <h1>タイマー</h1>
   <a href="../flash/">フラッシュ</a>
-  <a href="../#tango">教材棚へ</a>
+  <a href="../#home">ホーム</a>
 </header>
 
 <nav class="flow" id="flow" aria-label="授業の流れ"></nav>
@@ -216,5 +217,6 @@ const f0 = FLOW.find(f => f.id === S.step);
 total = left = q.get("min") ? +q.get("min") * 60 : (f0 ? stepSec(f0) : S.sec[S.mode]);
 draw();
 </script>
+<script src="../assets/drawer.js?v=20261222b" data-base="../" data-here="timer"></script>
 </body>
 </html>

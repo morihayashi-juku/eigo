@@ -64,6 +64,12 @@ for s, n in enumerate(sizes, 1):
         "when": f"{(s - 1) // 4 + 1}週目 {slots[(s - 1) % 4]}",
         "words": [dict(word(r[2], r[3], r[5], r[4]), src=r[6]) for r in part],
     })
+    f, a = f"tango_c3_{s:02d}.pdf", f"tango_c3_{s:02d}_answers.pdf"
+    if (ROOT / "pdf" / f).exists():   # プリントは print_chu3.py で作る（12/24〜）
+        prev = s - 1 if s > 1 else len(sizes)
+        c3_sets[-1]["print"] = {"file": f, "title": f"中3 セット{s} プリント", "pages": pages(f),
+                                "note": f"①前回（セット{prev}）のテスト・②④リスト・③テスト（つづり5問つき）・⑤フラッシュ解答用紙・⑥英文"}
+        c3_sets[-1]["answers"] = {"file": a, "title": f"中3 セット{s} 解答", "pages": pages(a), "note": "先生用"}
     i += n
 
 data = {
@@ -73,7 +79,7 @@ data = {
          "extras": [{"file": "tango_ao_kihon_card.pdf", "title": "基本単語カード", "pages": pages("tango_ao_kihon_card.pdf"),
                      "note": "途中から入った子に1回渡す。英文によく出る76語（セット1〜3＋be動詞・do・have・can・疑問詞）"}],
          "sets": ao_sets},
-        {"id": "chu3", "name": "中3", "longName": "中3（青＋緑＋熟語）", "about": "青・緑・熟語◎をランダムにまぜた1025語。週4セット（月・木の授業と宿題）で2か月で1周。",
+        {"id": "chu3", "name": "中3", "longName": "中3（青＋緑＋熟語）", "about": "青・緑・熟語◎をランダムにまぜた1025語。週4セット（月・木の授業と宿題）で2か月で1周。プリントは青と同じ5ページ（③にはつづりを書く問題5問）。",
          "sets": c3_sets},
     ],
 }
